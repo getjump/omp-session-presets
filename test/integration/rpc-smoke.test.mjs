@@ -51,10 +51,14 @@ test("applies a preset to the session and reports runtime provenance", { timeout
 	const overlay = join(cwd, "presets.yml");
 	writeFileSync(overlay, JSON.stringify({ modelPresets: { smoke: { modelRoles: roles } } }));
 
-	const child = spawn(omp, ["--mode", "rpc", "--no-session", "--extension", extension, "--config", overlay], {
-		cwd,
-		stdio: ["pipe", "pipe", "pipe"],
-	});
+	const child = spawn(
+		omp,
+		["--mode", "rpc", "--no-session", "--no-extensions", "--extension", extension, "--config", overlay],
+		{
+			cwd,
+			stdio: ["pipe", "pipe", "pipe"],
+		},
+	);
 	const rl = readline.createInterface({ input: child.stdout });
 	const notices = [];
 	let stderr = "";

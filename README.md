@@ -163,7 +163,8 @@ Unit tests (`test/unit`) drive the extension with OMP's real `Settings`, backed 
 temporary `config.yml`, and the bundled model catalog. They need no API keys and no
 `omp` install.
 
-The integration test (`test/integration`) starts `omp --mode rpc` with this extension and
+The integration test (`test/integration`) starts `omp --mode rpc --no-extensions` with only
+this checkout's extension (an installed copy of the plugin stays out) and
 a temporary preset overlay built from your configured `modelRoles`, applies it with
 `--scope session` and checks that `/preset current` reports `(runtime)` provenance. It is
 skipped when `omp` or a configured `modelRoles.default` is missing, and never writes to
