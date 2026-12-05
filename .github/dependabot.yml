@@ -1,0 +1,19 @@
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+  - package-ecosystem: bun
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      oh-my-pi:
+        patterns:
+          - "@oh-my-pi/*"
+      dev-tools:
+        patterns:
+          - "*"
+        exclude-patterns:
+          - "@oh-my-pi/*"

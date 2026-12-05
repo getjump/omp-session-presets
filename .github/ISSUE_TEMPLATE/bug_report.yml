@@ -1,0 +1,49 @@
+name: Bug report
+description: Something in /preset does not behave as documented
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you ran, what you expected, and what you got instead.
+      placeholder: |
+        /preset fast --scope session
+        expected: ...
+        got: ...
+    validations:
+      required: true
+  - type: textarea
+    id: current
+    attributes:
+      label: Output of /preset current
+      description: Run it right after the problem shows up.
+      render: text
+  - type: textarea
+    id: preset
+    attributes:
+      label: The preset definition
+      description: The `modelPresets.<name>` entry from config.yml (remove anything private).
+      render: yaml
+  - type: input
+    id: omp
+    attributes:
+      label: omp --version
+      placeholder: omp/19.4.4
+    validations:
+      required: true
+  - type: input
+    id: plugin
+    attributes:
+      label: Plugin version or commit
+      placeholder: v0.1.0
+    validations:
+      required: true
+  - type: dropdown
+    id: storage
+    attributes:
+      label: modelRoleStorage
+      options:
+        - global (default)
+        - project
+        - not sure

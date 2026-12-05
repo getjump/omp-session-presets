@@ -1,0 +1,43 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    - cron: "17 6 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    name: Lint, typecheck, test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: oven-sh/setup-bun@v2
+      - run: bun install --frozen-lockfile
+      - run: bun run lint
+      - run: bun run typecheck
+      - run: bun run test
+
+  compat:
+    name: Unit tests on OMP ${{ matrix.omp }}
+    runs-on: ubuntu-latest
+    continue-on-error: ${{ matrix.omp == 'latest' }}
+    strategy:
+      fail-fast: false
+      matrix:
+        omp: ["19.3.0", "latest"]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: oven-sh/setup-bun@v2
+      - run: bun install --frozen-lockfile
+      - run: bun add --dev "@oh-my-pi/pi-coding-agent@${{ matrix.omp }}" "@oh-my-pi/pi-catalog@${{ matrix.omp }}"
+      - run: bun run test
