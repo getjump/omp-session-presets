@@ -53,7 +53,7 @@ not replace code that is already loaded.
 Straight from GitHub, pinned to a release:
 
 ```sh
-omp plugin install 'github:getjump/omp-session-presets#v0.2.1'
+omp plugin install 'github:getjump/omp-session-presets#v0.2.2'
 ```
 
 From a local checkout:

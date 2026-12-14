@@ -4,6 +4,13 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.2.2] - 2026-12-14
+
+### Changed
+
+- Re-release of 0.2.1 without code changes: it publishes through the tag workflow so
+  npm can validate the package's trusted-publishing configuration.
+
 ## [0.2.1] - 2026-12-14
 
 ### Fixed
@@ -47,7 +54,8 @@ All notable changes to this project are documented here. The format follows
   success.
 - Clear error on OMP versions older than 19.3.0.
 
-[Unreleased]: https://github.com/getjump/omp-session-presets/compare/v0.2.1...HEAD
+[Unreleased]: https://github.com/getjump/omp-session-presets/compare/v0.2.2...HEAD
+[0.2.2]: https://github.com/getjump/omp-session-presets/releases/tag/v0.2.2
 [0.2.1]: https://github.com/getjump/omp-session-presets/releases/tag/v0.2.1
 [0.2.0]: https://github.com/getjump/omp-session-presets/releases/tag/v0.2.0
 [0.1.0]: https://github.com/getjump/omp-session-presets/releases/tag/v0.1.0
