@@ -2,7 +2,7 @@
  * `/preset` - apply an existing `modelPresets` entry to this session, or make it
  * the default new sessions start on.
  *
- * Built on the omp 19.6 session-preset API: a session preset binds a preset by
+ * Built on the omp 19.6.1 session-preset API: a session preset binds a preset by
  * name, so roles come from `modelPresets.<name>` live, omitted roles fall back to
  * `modelRoles`, and `modelPreset` in config is what new sessions start on.
  *
@@ -28,7 +28,7 @@ import type { Settings } from "@oh-my-pi/pi-coding-agent/config/settings";
 
 const SESSION_ENTRY = "preset-scope";
 const USAGE = "Usage: /preset [<name>] [--scope session|global] | list | current";
-const MIN_OMP = "19.6.0";
+const MIN_OMP = "19.6.1";
 
 type Scope = "session" | "global";
 type ThinkingLevel = Parameters<ExtensionAPI["setThinkingLevel"]>[0];

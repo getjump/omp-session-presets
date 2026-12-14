@@ -1,6 +1,6 @@
 {
 	"name": "omp-session-presets",
-	"version": "0.2.0",
+	"version": "0.2.1",
 	"description": "Session-scoped model presets for Oh My Pi: apply the presets saved with /modelpreset to just this session or globally, from an interactive picker.",
 	"type": "module",
 	"license": "MIT",

@@ -3,7 +3,7 @@
 [![npm](https://img.shields.io/npm/v/omp-session-presets)](https://www.npmjs.com/package/omp-session-presets)
 [![CI](https://github.com/getjump/omp-session-presets/actions/workflows/ci.yml/badge.svg)](https://github.com/getjump/omp-session-presets/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
-[![Oh My Pi](https://img.shields.io/badge/oh--my--pi-%E2%89%A5%2019.6.0-black)](https://github.com/can1357/oh-my-pi)
+[![Oh My Pi](https://img.shields.io/badge/oh--my--pi-%E2%89%A5%2019.6.1-black)](https://github.com/can1357/oh-my-pi)
 
 Session-scoped model presets for [Oh My Pi](https://github.com/can1357/oh-my-pi).
 
@@ -53,7 +53,7 @@ not replace code that is already loaded.
 Straight from GitHub, pinned to a release:
 
 ```sh
-omp plugin install 'github:getjump/omp-session-presets#v0.2.0'
+omp plugin install 'github:getjump/omp-session-presets#v0.2.1'
 ```
 
 From a local checkout:
@@ -121,9 +121,10 @@ verbatim and not validated, also like `/modelpreset`.
 
 ## Compatibility
 
-Requires Oh My Pi **19.6.0 or newer**, the first release with the session-preset API
-(`Settings.setSessionModelPreset()`, `Settings.clearModelRoleOverride()`). On older
-versions `/preset` says so instead of running. Unit tests run on 19.6.1.
+Requires Oh My Pi **19.6.1 or newer**, the first release with the session-preset API
+(`Settings.setSessionModelPreset()`, `Settings.clearModelRoleOverride()`,
+`cfgModelPreset`). On 19.6.0 and older the module cannot load those symbols; `/preset`
+does not run. Unit tests run on 19.6.1.
 
 The extension imports a few OMP modules directly (`config/model-presets`,
 `config/model-resolver`, `config/model-settings`, `config/registry`). They are not a

@@ -4,6 +4,16 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.2.1] - 2026-12-14
+
+### Fixed
+
+- The minimum version is **19.6.1**, not 19.6.0: the session-preset API
+  (`Settings.setSessionModelPreset()`, `Settings.clearModelRoleOverride()`,
+  `cfgModelPreset`) first shipped in 19.6.1, while 19.6.0 still has the removed
+  `overrideModelRolesWhole()`/`replaceModelRoles()`. On 19.6.0 the module cannot
+  link `cfgModelPreset`; on 19.6.1 and newer it loads and the gate reports 19.6.1.
+
 ## [0.2.0] - 2026-12-14
 
 ### Changed
@@ -11,7 +21,7 @@ All notable changes to this project are documented here. The format follows
 - Migrated to the omp 19.6 session-preset API, the release that replaced
   `overrideModelRolesWhole()`/`replaceModelRoles()` with `setSessionModelPreset()` and
   `clearModelRoleOverride()` and made presets session-bound by name. `/preset` now
-  requires Oh My Pi 19.6.0 or newer; on older versions it says so instead of running.
+  requires Oh My Pi 19.6.1 or newer; on older versions it says so instead of running.
 - `session` scope binds the session to the preset by name instead of replacing the
   runtime `modelRoles` record; the preset's roles apply live and omitted roles fall back
   to `modelRoles`.
@@ -37,6 +47,7 @@ All notable changes to this project are documented here. The format follows
   success.
 - Clear error on OMP versions older than 19.3.0.
 
-[Unreleased]: https://github.com/getjump/omp-session-presets/compare/v0.2.0...HEAD
+[Unreleased]: https://github.com/getjump/omp-session-presets/compare/v0.2.1...HEAD
+[0.2.1]: https://github.com/getjump/omp-session-presets/releases/tag/v0.2.1
 [0.2.0]: https://github.com/getjump/omp-session-presets/releases/tag/v0.2.0
 [0.1.0]: https://github.com/getjump/omp-session-presets/releases/tag/v0.1.0
