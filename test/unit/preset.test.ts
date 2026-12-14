@@ -155,7 +155,7 @@ afterEach(() => {
 });
 
 describe("session scope", () => {
-	test("overrides roles at runtime and leaves config.yml untouched", async () => {
+	test("binds the preset to the session and leaves config.yml untouched", async () => {
 		const h = await harness();
 		const before = h.disk();
 		await h.run("fast --scope session");
@@ -164,7 +164,12 @@ describe("session scope", () => {
 			message: 'Applied preset "fast" for session: anthropic/claude-haiku-4-5, thinking low',
 			level: "info",
 		});
-		expect(h.settings.getModelRoles()).toEqual({ default: "anthropic/claude-haiku-4-5:low", web: "exa/search" });
+		expect(h.settings.getModelRoles()).toEqual({
+			default: "anthropic/claude-haiku-4-5:low",
+			smol: "anthropic/claude-haiku-4-5",
+			web: "exa/search",
+		});
+		expect(h.settings.sessionModelPreset).toEqual({ preset: "fast" });
 		expect(h.settings.getModelRoleProvenance("default")).toBe("runtime");
 		expect(thinking(h.settings)).toBe("high");
 		expect(h.models).toEqual(["anthropic/claude-haiku-4-5"]);
@@ -175,22 +180,30 @@ describe("session scope", () => {
 		expect(h.disk()).toBe(before);
 	});
 
-	test("a second session preset replaces the first one whole", async () => {
+	test("a second session preset replaces the first one", async () => {
 		const h = await harness();
 		await h.run("fast --scope session");
 		await h.run("deep --scope=session");
 
-		expect(h.settings.getModelRoles()).toEqual({ default: "anthropic/claude-opus-4-5" });
+		expect(h.settings.getModelRoles()).toEqual({
+			default: "anthropic/claude-opus-4-5",
+			smol: "anthropic/claude-haiku-4-5",
+		});
+		expect(h.settings.sessionModelPreset).toEqual({ preset: "deep" });
 		expect(thinking(h.settings)).toBe("xhigh");
 		expect(h.levels.at(-1)).toBe("xhigh");
 	});
 
-	test("roles hidden by a launch --preset stay hidden", async () => {
+	test("launch role overrides are dropped", async () => {
 		const h = await harness();
-		h.settings.overrideModelRolesWhole({ default: "anthropic/claude-opus-4-5", smol: null });
+		h.settings.overrideModelRoles({ default: "anthropic/claude-opus-4-5", smol: "anthropic/claude-opus-4-5" });
 		await h.run("plain --scope session");
 
-		expect(h.settings.getModelRoles()).toEqual({ default: "anthropic/claude-sonnet-4-5" });
+		expect(h.settings.getModelRoles()).toEqual({
+			default: "anthropic/claude-sonnet-4-5",
+			smol: "anthropic/claude-haiku-4-5",
+		});
+		expect(h.settings.getModelRoleProvenance("default")).toBe("runtime");
 	});
 
 	test("a preset without a thinking level drops the previous session level", async () => {
@@ -213,16 +226,20 @@ describe("session scope", () => {
 });
 
 describe("global scope", () => {
-	test("persists roles and thinking level through the configured storage", async () => {
+	test("persists the preset as the default for new sessions", async () => {
 		const h = await harness();
 		await h.run("deep --scope global");
 		await h.settings.flush();
 
 		expect(h.last().level).toBe("info");
-		expect(h.settings.getModelRoles()).toEqual({ default: "anthropic/claude-opus-4-5" });
-		expect(h.settings.getModelRoleProvenance("default")).toBe("global");
-		expect(h.disk()).toContain("default: anthropic/claude-opus-4-5");
-		expect(h.disk()).toContain("defaultThinkingLevel: xhigh");
+		expect(h.settings.getModelRoles()).toEqual({
+			default: "anthropic/claude-opus-4-5",
+			smol: "anthropic/claude-haiku-4-5",
+		});
+		expect(h.settings.getModelRoleProvenance("default")).toBe("runtime");
+		expect(h.settings.sessionModelPreset).toEqual({ preset: "deep" });
+		expect(h.disk()).toContain("modelPreset: deep");
+		expect(h.disk()).toContain("defaultThinkingLevel: medium");
 		expect(h.entries.map(entry => entry.data)).toEqual([{ name: null }]);
 	});
 
@@ -230,10 +247,15 @@ describe("global scope", () => {
 		const h = await harness();
 		await h.run("fast --scope session");
 		await h.run("plain --scope global");
+		await h.settings.flush();
 
-		expect(h.settings.getModelRoles()).toEqual({ default: "anthropic/claude-sonnet-4-5" });
-		expect(h.settings.getModelRoleProvenance("default")).toBe("global");
+		expect(h.settings.getModelRoles()).toEqual({
+			default: "anthropic/claude-sonnet-4-5",
+			smol: "anthropic/claude-haiku-4-5",
+		});
+		expect(h.settings.getModelRoleProvenance("default")).toBe("runtime");
 		expect(thinking(h.settings)).toBe("medium");
+		expect(h.disk()).toContain("modelPreset: plain");
 	});
 });
 
@@ -431,7 +453,7 @@ describe("session events", () => {
 
 	test("leave launch overrides alone when the session never had a session preset", async () => {
 		const h = await harness();
-		h.settings.overrideModelRolesWhole({ default: "anthropic/claude-opus-4-5" });
+		h.settings.overrideModelRoles({ default: "anthropic/claude-opus-4-5" });
 		h.entries.push({ type: "custom", customType: "preset-scope", data: { name: null } });
 		await h.emit("session_start");
 

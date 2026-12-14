@@ -1,15 +1,15 @@
 /**
- * `/preset` - apply an existing `modelPresets` entry to this session or persist
- * it globally.
+ * `/preset` - apply an existing `modelPresets` entry to this session, or make it
+ * the default new sessions start on.
  *
- * The built-in `/modelpreset switch` always writes roles to the configured
- * storage layer. This command reuses the same preset definitions but asks where
- * the roles should land:
+ * Built on the omp 19.6 session-preset API: a session preset binds a preset by
+ * name, so roles come from `modelPresets.<name>` live, omitted roles fall back to
+ * `modelRoles`, and `modelPreset` in config is what new sessions start on.
  *
- *   session  runtime-only override (the `--preset` launch path), plus a custom
- *            transcript entry so a resumed session re-applies it.
- *   global   `replaceModelRoles`, i.e. the same persistence path as the built-in
- *            switch (honors `modelRoleStorage`).
+ *   session  bind this session to the preset; nothing is written to config.yml,
+ *            plus a custom transcript entry so a resumed session re-applies it.
+ *   global   bind this session and write `modelPreset`, the default new sessions
+ *            start on (the same write `/modelpreset switch` makes).
  *
  * Usage:
  *   /preset [<name>] [--scope session|global]   pick / apply, asks scope when omitted
@@ -22,13 +22,13 @@
 import type { ExtensionAPI, ExtensionContext } from "@oh-my-pi/pi-coding-agent";
 import { getModelPreset, getModelPresetNames } from "@oh-my-pi/pi-coding-agent/config/model-presets";
 import { resolveModelRoleValue } from "@oh-my-pi/pi-coding-agent/config/model-resolver";
-import type { ModelPreset } from "@oh-my-pi/pi-coding-agent/config/model-settings";
+import { cfgModelPreset, type ModelPreset } from "@oh-my-pi/pi-coding-agent/config/model-settings";
 import { lookup } from "@oh-my-pi/pi-coding-agent/config/registry";
 import type { Settings } from "@oh-my-pi/pi-coding-agent/config/settings";
 
 const SESSION_ENTRY = "preset-scope";
 const USAGE = "Usage: /preset [<name>] [--scope session|global] | list | current";
-const MIN_OMP = "19.3.0";
+const MIN_OMP = "19.6.0";
 
 type Scope = "session" | "global";
 type ThinkingLevel = Parameters<ExtensionAPI["setThinkingLevel"]>[0];
@@ -63,39 +63,54 @@ function describePreset(settings: Settings, name: string): string {
 }
 
 /**
- * Session role map, the `--preset` launch path: the preset's roles plus `null`
- * tombstones for every role the preset omits. Tombstones are computed against
- * the layers below the runtime override, so a role hidden by an earlier
- * session preset (or a launch `--preset`) stays hidden instead of resurfacing.
+ * Drop `--preset`/`--model`/`--smol` launch role overrides so the layers below
+ * (here the session preset) decide every role, as `/modelpreset switch` does.
+ * A null tombstone cannot be expressed through `overrideModelRoles`, which
+ * ignores falsy values, so role overrides are cleared one by one.
  */
-function applySession(settings: Settings, preset: ModelPreset, source: PresetSource): void {
-	settings.overrideModelRolesWhole({});
-	const roles: Record<string, string | null> = {};
-	for (const role of Object.keys(settings.getModelRoles())) {
-		if (!Object.hasOwn(preset.modelRoles, role)) roles[role] = null;
-	}
-	Object.assign(roles, preset.modelRoles);
-	settings.overrideModelRolesWhole(roles, { untrusted: source === "project" });
+function dropRuntimeOverrides(settings: Settings): void {
+	for (const role of Object.keys(settings.getModelRoles())) settings.clearModelRoleOverride(role);
+}
+
+/**
+ * Apply the preset's thinking level, or drop the session overrides when it has
+ * none (`dropUnset`) so the configured level applies.
+ */
+function applyThinking(settings: Settings, preset: ModelPreset, dropUnset: boolean): void {
 	const thinking = lookup("defaultThinkingLevel");
 	if (!thinking) return;
 	if (preset.defaultThinkingLevel) thinking.override(settings, preset.defaultThinkingLevel as never);
-	else thinking.clearOverride(settings);
+	else if (dropUnset) thinking.clearOverride(settings);
+}
+
+/**
+ * Session scope: bind the session to the preset by name. Roles come from
+ * `modelPresets.<name>` live, so edited presets reach the session; nothing is
+ * written to config.yml.
+ */
+function applySession(settings: Settings, preset: ModelPreset, name: string): void {
+	dropRuntimeOverrides(settings);
+	settings.setSessionModelPreset({ preset: name });
+	applyThinking(settings, preset, true);
 }
 
 function clearSession(settings: Settings): void {
-	settings.overrideModelRolesWhole({});
+	settings.setSessionModelPreset(undefined);
 	lookup("defaultThinkingLevel")?.clearOverride(settings);
 }
 
-function applyGlobal(settings: Settings, preset: ModelPreset, releaseSession: boolean): void {
-	// Release a previous session preset first: `replaceModelRoles` skips a
-	// role whose effective value already matches, leaving its runtime
-	// override (and runtime provenance) in place.
+/**
+ * Global scope: bind the session and write `modelPreset` - the preset new
+ * sessions start on - the same persistence `/modelpreset switch` performs.
+ * Release a previous session preset first so its thinking override cannot
+ * survive the new one.
+ */
+function applyGlobal(settings: Settings, preset: ModelPreset, name: string, releaseSession: boolean): void {
 	if (releaseSession) clearSession(settings);
-	settings.replaceModelRoles(preset.modelRoles);
-	if (preset.defaultThinkingLevel) {
-		lookup("defaultThinkingLevel")?.set(settings, preset.defaultThinkingLevel as never);
-	}
+	dropRuntimeOverrides(settings);
+	settings.setSessionModelPreset({ preset: name });
+	cfgModelPreset.set(settings, name);
+	applyThinking(settings, preset, false);
 }
 
 /**
@@ -107,7 +122,7 @@ function applyGlobal(settings: Settings, preset: ModelPreset, releaseSession: bo
 function validateDefault(ctx: ExtensionContext, settings: Settings, preset: ModelPreset): string | undefined {
 	const spec = preset.modelRoles.default;
 	if (!spec) return undefined;
-	const roleLookup = { getModelRole: (role: string) => preset.modelRoles[role] };
+	const roleLookup = { getModelRole: (role: string) => preset.modelRoles[role] ?? undefined };
 	if (resolveModelRoleValue(spec, ctx.models.list(), { settings, roleLookup }).model) return undefined;
 	return `default role does not resolve: ${spec}`;
 }
@@ -179,14 +194,16 @@ async function askScope(ctx: ExtensionContext, name: string): Promise<Scope | un
 		},
 		{
 			label: "global",
-			description: "persist modelRoles in the configured storage layer (config.yml)",
+			description: "also make it the preset new sessions start on (modelPreset in config.yml)",
 		},
 	]);
 	return parseScope(choice);
 }
 
 function supported(settings: Settings | undefined): settings is Settings {
-	return typeof settings?.overrideModelRolesWhole === "function";
+	return (
+		typeof settings?.setSessionModelPreset === "function" && typeof settings?.clearModelRoleOverride === "function"
+	);
 }
 
 export default function presetScope(pi: ExtensionAPI) {
@@ -206,11 +223,11 @@ export default function presetScope(pi: ExtensionAPI) {
 		if (reason) return ctx.ui.notify(`Preset "${name}" not applied: ${reason}`, "error");
 
 		if (selected === "session") {
-			applySession(settings, found.preset, found.source);
+			applySession(settings, found.preset, name);
 			holdsSessionOverrides = true;
 			pi.appendEntry(SESSION_ENTRY, { name });
 		} else {
-			applyGlobal(settings, found.preset, holdsSessionOverrides);
+			applyGlobal(settings, found.preset, name, holdsSessionOverrides);
 			holdsSessionOverrides = false;
 			pi.appendEntry(SESSION_ENTRY, { name: null });
 		}
@@ -245,7 +262,7 @@ export default function presetScope(pi: ExtensionAPI) {
 			ctx.ui.notify(`Session preset "${marker.name}" is no longer available`, "warning");
 			return;
 		}
-		applySession(settings, found.preset, found.source);
+		applySession(settings, found.preset, marker.name);
 		holdsSessionOverrides = true;
 	}
 
