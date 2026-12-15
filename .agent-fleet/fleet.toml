@@ -57,6 +57,36 @@ args = ["--dangerously-skip-permissions"]
 prefix = "g-"
 cap = 1
 
+[profiles.omp-openrouter-pareto]
+kind = "omp"
+args = ["--preset", "openrouter-parreto"]
+prefix = "or-"
+cap = 2
+
+[profiles.omp-opencode-go-pareto]
+kind = "omp"
+args = ["--preset", "opencode-go-parreto"]
+prefix = "og-"
+cap = 2
+
+[profiles.omp-commandcode-pareto]
+kind = "omp"
+args = ["--preset", "commandcode-parreto"]
+prefix = "cc-"
+cap = 2
+
+[profiles.omp-openai-pareto]
+kind = "omp"
+args = ["--preset", "openai-codex-parreto"]
+prefix = "ox-"
+cap = 1
+
+[profiles.omp-anthropic-pareto]
+kind = "omp"
+args = ["--preset", "anthropic-parreto"]
+prefix = "an-"
+cap = 1
+
 # --- routing: first match wins, default last -------------------------------
 [[rules]]
 match = ["label:agy"]
@@ -75,6 +105,30 @@ match = ["label:haiku"]
 profile = "haiku"
 
 [[rules]]
+match = ["label:omp-openrouter"]
+profile = "omp-openrouter-pareto"
+
+[[rules]]
+match = ["label:omp-opencode-go"]
+profile = "omp-opencode-go-pareto"
+
+[[rules]]
+match = ["label:omp-commandcode"]
+profile = "omp-commandcode-pareto"
+
+[[rules]]
+match = ["label:omp-openai"]
+profile = "omp-openai-pareto"
+
+[[rules]]
+match = ["label:omp-anthropic"]
+profile = "omp-anthropic-pareto"
+
+[[rules]]
+match = ["label:omp"]
+profile = "omp-opencode-go-pareto"
+
+[[rules]]
 match = ["label:review"]
 profile = "reviewer"
 
@@ -83,4 +137,4 @@ match = ["label:research", "label:audit"]
 profile = "opus"
 
 [[rules]]
-profile = ["sonnet", "haiku", "codex"]
+profile = ["omp-opencode-go-pareto", "omp-commandcode-pareto", "omp-openrouter-pareto", "sonnet", "haiku", "codex"]
