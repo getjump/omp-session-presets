@@ -148,8 +148,10 @@ dependencies.
 
 ## Development
 
-You need Bun 1.4.4 or newer, the version OMP itself requires. An `omp` binary already
-contains one: prefix a command with `BUN_BE_BUN=1 omp` instead of `bun`.
+Local checks need Bun 1.4.5, the version pinned in `packageManager` in `package.json`.
+Check yours with `bun --version`. On older Bun (for example 1.3.12) `bun run test` fails
+with `SQLiteError: no such table: main.cache`. An `omp` binary already contains a Bun:
+prefix a command with `BUN_BE_BUN=1 omp` instead of `bun`.
 
 ```sh
 bun install
