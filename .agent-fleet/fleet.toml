@@ -1,0 +1,83 @@
+# Repository rules for agent-fleet. This file replaces the machine fleet.toml for this repo
+# (the machine's [repos] table is still read from the machine file), so keep profiles and rules.
+# [merge] and [sweep] are read from the base/default branch, never from an uncommitted edit.
+
+# --- merge gate -------------------------------------------------------------
+[merge]
+# Runs in the base branch's tree with the PR head sha as $1; must leave the checkout untouched.
+gate = "scripts/merge-gate.sh"
+
+# --- disk sweep -------------------------------------------------------------
+[sweep]
+clean = ["./scripts/cleanup.sh"]
+
+# --- profiles ---------------------------------------------------------------
+[profiles.opus]
+kind = "claude"
+args = ["--model", "opus", "--dangerously-skip-permissions"]
+unset_env = ["CLAUDE_CONFIG_DIR"]
+prefix = "o-"
+
+[profiles.reviewer]
+kind = "claude"
+args = ["--model", "opus", "--dangerously-skip-permissions"]
+unset_env = ["CLAUDE_CONFIG_DIR"]
+prefix = "r-"
+cap = 2
+
+[profiles.sonnet]
+kind = "claude"
+args = ["--model", "sonnet", "--dangerously-skip-permissions"]
+unset_env = ["CLAUDE_CONFIG_DIR"]
+prefix = "s-"
+cap = 2
+fallback = "haiku"
+
+[profiles.haiku]
+kind = "claude"
+args = ["--model", "haiku", "--dangerously-skip-permissions"]
+unset_env = ["CLAUDE_CONFIG_DIR"]
+prefix = "h-"
+cap = 1
+fallback = "codex"
+
+[profiles.codex]
+kind = "codex"
+args = ["--dangerously-bypass-approvals-and-sandbox"]
+prefix = "x-"
+cap = 2
+fallback = "agy"
+
+[profiles.agy]
+kind = "agy"
+args = ["--dangerously-skip-permissions"]
+prefix = "g-"
+cap = 1
+
+# --- routing: first match wins, default last -------------------------------
+[[rules]]
+match = ["label:agy"]
+profile = "agy"
+
+[[rules]]
+match = ["label:codex"]
+profile = "codex"
+
+[[rules]]
+match = ["label:sonnet"]
+profile = "sonnet"
+
+[[rules]]
+match = ["label:haiku"]
+profile = "haiku"
+
+[[rules]]
+match = ["label:review"]
+profile = "reviewer"
+
+[[rules]]
+match = ["label:research", "label:audit"]
+profile = "opus"
+
+[[rules]]
+profile = ["sonnet", "haiku", "codex"]
