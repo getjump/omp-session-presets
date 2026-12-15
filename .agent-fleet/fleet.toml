@@ -18,20 +18,20 @@ clean = ["./scripts/cleanup.sh"]
 [profiles.opus]
 kind = "claude"
 args = ["--model", "opus", "--dangerously-skip-permissions"]
-unset_env = ["CLAUDE_CONFIG_DIR"]
+unset_env = ["CLAUDE_CONFIG_DIR", "ANTHROPIC_API_KEY", "ANTHROPIC_AUTH_TOKEN", "CLAUDECODE"]
 prefix = "o-"
 
 [profiles.reviewer]
 kind = "claude"
 args = ["--model", "opus", "--dangerously-skip-permissions"]
-unset_env = ["CLAUDE_CONFIG_DIR"]
+unset_env = ["CLAUDE_CONFIG_DIR", "ANTHROPIC_API_KEY", "ANTHROPIC_AUTH_TOKEN", "CLAUDECODE"]
 prefix = "r-"
 cap = 2
 
 [profiles.sonnet]
 kind = "claude"
 args = ["--model", "sonnet", "--dangerously-skip-permissions"]
-unset_env = ["CLAUDE_CONFIG_DIR"]
+unset_env = ["CLAUDE_CONFIG_DIR", "ANTHROPIC_API_KEY", "ANTHROPIC_AUTH_TOKEN", "CLAUDECODE"]
 prefix = "s-"
 cap = 2
 fallback = "haiku"
@@ -39,7 +39,7 @@ fallback = "haiku"
 [profiles.haiku]
 kind = "claude"
 args = ["--model", "haiku", "--dangerously-skip-permissions"]
-unset_env = ["CLAUDE_CONFIG_DIR"]
+unset_env = ["CLAUDE_CONFIG_DIR", "ANTHROPIC_API_KEY", "ANTHROPIC_AUTH_TOKEN", "CLAUDECODE"]
 prefix = "h-"
 cap = 1
 fallback = "codex"
