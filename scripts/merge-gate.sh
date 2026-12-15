@@ -27,6 +27,9 @@ if ! git -C "$TREE" -c user.name="agent-fleet gate" -c user.email="gate@localhos
 fi
 
 cd "$TREE"
+if [ -f scripts/worktree-ready.sh ]; then
+  bash scripts/worktree-ready.sh "$TREE"
+fi
 if [ ! -f scripts/gate.sh ]; then
   echo "merge-gate: scripts/gate.sh missing at $SHA" >&2
   exit 1
