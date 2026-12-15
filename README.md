@@ -146,6 +146,11 @@ dependencies.
   session has its own copy of the settings, which an extension cannot reach.
 - After updating the plugin, restart `omp`.
 
+## Troubleshooting
+
+- **`bun run test` fails with `SQLiteError: no such table: main.cache`** on Bun 1.3.12:
+  upgrade to Bun 1.4.5, the version pinned in `packageManager` in `package.json`.
+
 ## Development
 
 Local checks need Bun 1.4.5, the version pinned in `packageManager` in `package.json`.
