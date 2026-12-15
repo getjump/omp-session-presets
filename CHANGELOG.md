@@ -4,6 +4,13 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Changed
+
+- `engines.bun` now requires `>=1.4.5` (was `>=1.4.4`), matching `packageManager: bun@1.4.5`;
+  local tests fail on older bun (for example 1.3.12: `SQLiteError: no such table: main.cache`).
+
 ## [0.2.2] - 2026-12-14
 
 ### Changed
